@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 数据目录
+data/backup/
+data/images/
+data/results/
+data/input/*.pdf
+
+# 日志
+logs/*.csv
+logs/*.json
+logs/*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 配置文件中的敏感信息（保留模板）
+# config/config.yaml
+
+# 临时文件
+*.tmp
+*.bak
