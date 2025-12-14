@@ -1,0 +1,49 @@
+# API配置
+gemini:
+  api_key: "YOUR_GEMINI_API_KEY"  # 请替换为你的Gemini API Key
+  model: "gemini-2.0-flash-exp"
+  max_tokens: 4096
+  temperature: 0.7
+
+# MinerU API配置
+mineru:
+  api_key: "YOUR_MINERU_API_KEY"  # 请替换为你的MinerU API Token
+  api_url: "https://mineru.net/api/v4"
+  model_version: "vlm"  # pipeline 或 vlm
+  enable_ocr: false
+  enable_formula: true
+  enable_table: true
+  language: "ch"
+  poll_interval: 5  # 轮询间隔(秒)
+  max_poll_time: 600  # 最大轮询时间(秒)
+
+# 路径配置
+paths:
+  input_dir: "data/input"
+  backup_dir: "data/backup"
+  images_dir: "data/images"
+  results_dir: "data/results"
+  logs_dir: "logs"
+  prompt_file: "config/prompts/xiaohongshu_prompt.txt"
+
+# 处理配置
+processing:
+  supported_image_formats: [".png", ".jpg", ".jpeg", ".webp", ".gif"]
+  max_images_per_pdf: 20
+  csv_file: "logs/processing.csv"
+  duplicates_file: "logs/duplicates.json"
+
+# 防重复配置
+duplicate_check:
+  enabled: true
+  # 检测方式: "hash" (文件内容hash), "title" (标题), "both" (两者都检测)
+  method: "hash"
+  # 发现重复时的处理: "skip" (跳过), "ask" (询问), "rename" (重命名处理)
+  on_duplicate: "ask"
+
+# GUI配置
+gui:
+  window_title: "PDF论文 → 小红书文案生成器"
+  window_width: 900
+  window_height: 700
+  theme: "light"

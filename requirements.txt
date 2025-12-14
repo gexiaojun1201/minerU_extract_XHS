@@ -1,0 +1,21 @@
+# PDF处理
+PyMuPDF>=1.23.0
+
+# Google Gemini API
+google-generativeai>=0.8.0
+
+# GUI
+tkinterdnd2>=0.4.2
+
+# 配置和工具
+pyyaml>=6.0
+watchdog>=3.0.0
+
+# 图像处理
+Pillow>=10.0.0
+
+# HTTP请求
+requests>=2.31.0
+
+# 其他
+tqdm>=4.66.0
