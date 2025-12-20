@@ -35,8 +35,10 @@ class DuplicateChecker:
             try:
                 with open(self.records_file, 'r', encoding='utf-8') as f:
                     return json.load(f)
-            except:
-                pass
+            except (json.JSONDecodeError, OSError, IOError) as e:
+                # 记录文件损坏或读取失败，使用空记录
+                import logging
+                logging.warning(f"无法加载重复检测记录: {e}")
         return {
             "by_hash": {},      # {hash: {id, title, path, time}}
             "by_title": {},     # {normalized_title: {id, hash, path, time}}

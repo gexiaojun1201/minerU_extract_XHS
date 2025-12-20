@@ -53,6 +53,7 @@ def get_pdf_title(pdf_path: str) -> str:
     if not HAS_PYMUPDF:
         return Path(pdf_path).stem
 
+    doc = None
     try:
         doc = fitz.open(pdf_path)
 
@@ -61,31 +62,32 @@ def get_pdf_title(pdf_path: str) -> str:
         if metadata and metadata.get('title'):
             title = metadata['title'].strip()
             if title:
-                doc.close()
                 return title
 
         # 尝试从第一页提取标题
-        first_page = doc[0]
-        blocks = first_page.get_text("dict")["blocks"]
+        if len(doc) > 0:
+            first_page = doc[0]
+            blocks = first_page.get_text("dict")["blocks"]
 
-        max_size = 0
-        title = ""
+            max_size = 0
+            title = ""
 
-        for block in blocks:
-            if "lines" in block:
-                for line in block["lines"]:
-                    for span in line["spans"]:
-                        if span["size"] > max_size:
-                            max_size = span["size"]
-                            title = span["text"].strip()
+            for block in blocks:
+                if "lines" in block:
+                    for line in block["lines"]:
+                        for span in line["spans"]:
+                            if span["size"] > max_size:
+                                max_size = span["size"]
+                                title = span["text"].strip()
 
-        doc.close()
-
-        if title:
-            return title
+            if title:
+                return title
 
     except Exception as e:
         print(f"警告: 无法从PDF提取标题: {e}")
+    finally:
+        if doc is not None:
+            doc.close()
 
     return Path(pdf_path).stem
 
@@ -146,8 +148,8 @@ def update_csv_log(result: Dict[str, Any], config: dict):
             start = datetime.fromisoformat(result['start_time'])
             end = datetime.fromisoformat(result['end_time'])
             duration = (end - start).total_seconds()
-        except:
-            pass
+        except (ValueError, TypeError) as e:
+            logging.warning(f"无法计算处理耗时: {e}")
 
     row = {
         'id': result.get('id', ''),
@@ -217,13 +219,13 @@ def get_csv_stats(config: dict) -> Dict[str, Any]:
             if row.get('image_count'):
                 try:
                     stats['total_images'] += int(row['image_count'])
-                except:
+                except (ValueError, TypeError):
                     pass
 
             if row.get('duration_seconds'):
                 try:
                     durations.append(float(row['duration_seconds']))
-                except:
+                except (ValueError, TypeError):
                     pass
 
     if durations:

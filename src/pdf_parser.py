@@ -77,7 +77,7 @@ class MinerUParser:
             pdf_path: PDF本地路径
 
         Returns:
-            上传后的文件URL
+            上传后的batch_id（用于后续查询任务）
         """
         pdf_path = Path(pdf_path)
 
@@ -102,18 +102,21 @@ class MinerUParser:
 
         self.logger.info(f"获取上传链接成功，Batch ID: {batch_id}")
 
-        # 2. 上传文件
+        # 2. 分块上传文件（避免大文件占用过多内存）
+        chunk_size = 8192  # 8KB chunks
         with open(pdf_path, 'rb') as f:
-            upload_response = requests.put(upload_url, data=f)
+            upload_response = requests.put(
+                upload_url,
+                data=iter(lambda: f.read(chunk_size), b'')
+            )
 
         if upload_response.status_code != 200:
             raise Exception(f"文件上传失败: {upload_response.status_code}")
 
         self.logger.info("文件上传成功，等待系统自动提交解析任务...")
 
-        # 3. 等待自动提交解析任务并获取task_id
-        # 通过batch_id轮询任务状态
-        time.sleep(3)  # 等待系统处理
+        # 3. 等待系统处理
+        time.sleep(3)
 
         return batch_id  # 返回batch_id用于后续查询
 

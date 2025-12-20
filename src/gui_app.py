@@ -437,6 +437,11 @@ class PDFProcessorGUI:
 
     def _ask_duplicate(self, pdf_name: str, duplicate_info: str) -> bool:
         """询问用户是否继续处理重复文件"""
+        import threading
+
+        result_event = threading.Event()
+        result_container = {'response': False}
+
         def ask():
             response = messagebox.askyesno(
                 "发现重复文件",
@@ -444,18 +449,16 @@ class PDFProcessorGUI:
                 f"重复信息: {duplicate_info}\n\n"
                 f"是否继续处理？"
             )
-            self.duplicate_result = response
+            result_container['response'] = response
+            result_event.set()
 
         # 在主线程中执行
-        self.duplicate_result = None
         self.root.after(0, ask)
 
-        # 等待结果
-        import time
-        while self.duplicate_result is None:
-            time.sleep(0.1)
+        # 等待结果（使用Event而不是忙等待）
+        result_event.wait()
 
-        return self.duplicate_result
+        return result_container['response']
 
     def _update_status(self, message: str, progress: float):
         """更新状态显示"""
