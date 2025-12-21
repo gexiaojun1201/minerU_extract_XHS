@@ -70,20 +70,28 @@ class FileManager:
         backup_dir = Path(self.paths['backup_dir']) / unique_id / "parsed"
         backup_dir.mkdir(parents=True, exist_ok=True)
 
-        # 如果是zip文件，解压到备份目录
-        if parsed_path.suffix.lower() == '.zip':
-            with zipfile.ZipFile(parsed_path, 'r') as zip_ref:
-                zip_ref.extractall(backup_dir)
-            # 删除原zip
-            parsed_path.unlink()
-        # 如果是目录，复制过去
-        elif parsed_path.is_dir():
-            shutil.copytree(parsed_path, backup_dir, dirs_exist_ok=True)
-            # 删除原目录
-            shutil.rmtree(parsed_path)
-        else:
-            # 单文件，复制过去
-            shutil.copy2(parsed_path, backup_dir / parsed_path.name)
+        try:
+            # 如果是zip文件，解压到备份目录
+            if parsed_path.suffix.lower() == '.zip':
+                with zipfile.ZipFile(parsed_path, 'r') as zip_ref:
+                    zip_ref.extractall(backup_dir)
+                # 只有在成功解压后才删除原zip
+                parsed_path.unlink()
+            # 如果是目录，复制过去
+            elif parsed_path.is_dir():
+                shutil.copytree(parsed_path, backup_dir, dirs_exist_ok=True)
+                # 只有在成功复制后才删除原目录
+                shutil.rmtree(parsed_path)
+            else:
+                # 单文件，复制过去
+                shutil.copy2(parsed_path, backup_dir / parsed_path.name)
+                # 删除原文件
+                parsed_path.unlink()
+        except Exception as e:
+            # 如果备份失败，清理可能部分创建的备份目录
+            if backup_dir.exists():
+                shutil.rmtree(backup_dir)
+            raise Exception(f"备份解析结果失败: {e}")
 
         return backup_dir
 
